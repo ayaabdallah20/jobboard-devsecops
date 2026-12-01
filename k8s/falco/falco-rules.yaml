@@ -41,8 +41,8 @@
   condition: >
     outbound and container
     and container.image.repository contains "jobboard-backend"
-    and not fd.sport = 5432 and not fd.dport = 5432
-    and not fd.dport = 53
+    and not fd.sport = 5432 and not fd.sport = 5432
+    and not fd.sport = 53
   output: >
     Connexion sortante inattendue depuis le backend
     (destination=%fd.rip:%fd.rport conteneur=%container.name)

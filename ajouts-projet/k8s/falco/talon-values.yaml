@@ -1,0 +1,32 @@
+# Falco Talon — réponse automatique aux incidents (SOAR)
+# Utilisé avec le chart Falco (>= 6.0.0) :
+#   helm upgrade falco falcosecurity/falco -n falco --reuse-values -f k8s/falco/talon-values.yaml
+# (Falcosidekick transmet les evenements de Falco a Talon)
+
+responseActions:
+  enabled: true
+
+falcosidekick:
+  enabled: true
+  config:
+    webhook:
+      address: "http://falco-talon:2803"
+
+falco-talon:
+  config:
+    rulesOverride: |
+      - action: Terminate Pod
+        actionner: kubernetes:terminate
+        parameters:
+          ignore_daemonsets: true
+          ignore_statefulsets: true
+          grace_period_seconds: 0
+      - rule: Terminal shell in container
+        description: Terminer le pod si un shell est ouvert dans un conteneur jobboard
+        match:
+          rules:
+            - Terminal shell in container
+          output_fields:
+            - k8s.ns.name=jobboard
+        actions:
+          - action: Terminate Pod
